@@ -3,8 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import MainLayout from './components/layouts/main.tsx';
 import './index.css';
-import Home from './routes/home/index.tsx';
+import Home from './routes/home';
 import RunningClockPage from './routes/running-clock';
+import UserListPage from './routes/user-list';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -13,6 +14,7 @@ createRoot(document.getElementById('root')!).render(
         <Route element={<MainLayout />}>
           <Route index element={<Home />} />
           <Route path="running-clock" element={<RunningClockPage />} />
+          <Route path="user-list" element={<UserListPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
