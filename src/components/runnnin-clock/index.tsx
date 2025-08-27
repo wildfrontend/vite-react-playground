@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-const getTotalSeconds = (minutes: number, secounds: number) => {
-  return minutes * 60 + secounds;
-};
+const getTotalSeconds = (minutes: number, seconds: number) =>
+  minutes * 60 + seconds;
 
 const formatTimer = (totalSeconds: number) => {
   const mins = Math.floor(totalSeconds / 60);
@@ -22,17 +21,20 @@ const RunningClock: React.FC = () => {
   const endAtRef = useRef<number>(0);
 
   const clearTimer = () => {
-    if (tickingRef.current) {
+    if (tickingRef.current != null) {
       cancelAnimationFrame(tickingRef.current);
       tickingRef.current = null;
     }
   };
 
   const ticking = () => {
-    const msLeft = endAtRef.current - Date.now();
-    const secsLeft = Math.max(0, Math.floor(msLeft / 1000));
+    const now = Date.now();
+    const msLeft = endAtRef.current - now;
+    const secsLeft = Math.max(0, Math.ceil(msLeft / 1000));
 
-    setTotalSeconds((prev) => (prev !== secsLeft ? secsLeft : prev));
+    if (totalSeconds !== secsLeft) {
+      setTotalSeconds(secsLeft);
+    }
 
     if (msLeft <= 0) {
       clearTimer();
@@ -46,6 +48,7 @@ const RunningClock: React.FC = () => {
   const onStart = () => {
     const total = getTotalSeconds(minutes, seconds);
     if (total <= 0) return;
+
     endAtRef.current = Date.now() + total * 1000;
     setTotalSeconds(total);
     setIsRunning(true);
@@ -55,7 +58,7 @@ const RunningClock: React.FC = () => {
     if (isRunning) {
       setIsRunning(false);
     } else if (totalSeconds > 0) {
-      endAtRef.current = Date.now() + totalSeconds * 1000;
+      endAtRef.current = Date.now() + totalSeconds * 1000; // 以目前剩餘秒數重置結束時間
       setIsRunning(true);
     }
   };
@@ -75,10 +78,8 @@ const RunningClock: React.FC = () => {
     } else {
       clearTimer();
     }
-    return () => {
-      clearTimer();
-    };
-  }, [isRunning]);
+    return () => clearTimer();
+  }, [isRunning]); // rAF 生命週期僅由 isRunning 控制
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -86,10 +87,7 @@ const RunningClock: React.FC = () => {
         <input
           type="number"
           value={minutes}
-          onChange={(e) => {
-            const value = Number(e.target.value || 0);
-            setMinutes(value);
-          }}
+          onChange={(e) => setMinutes(Number(e.target.value || 0))}
         />
         Minutes
       </label>
@@ -97,15 +95,12 @@ const RunningClock: React.FC = () => {
         <input
           type="number"
           value={seconds}
-          onChange={(e) => {
-            const value = Number(e.target.value || 0);
-            setSeconds(value);
-          }}
+          onChange={(e) => setSeconds(Number(e.target.value || 0))}
         />
         Seconds
       </label>
       <div style={{ display: 'flex', gap: '4px' }}>
-        <button onClick={onStart}>START </button>
+        <button onClick={onStart}>START</button>
         <button onClick={togglePause}>PAUSE / RESUME</button>
         <button onClick={onReset}>RESET</button>
       </div>
